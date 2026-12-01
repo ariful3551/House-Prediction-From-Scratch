@@ -17,9 +17,18 @@ California Housing data: 20,640 rows, 9 numeric features and 1 categorical featu
 
 ## Key findings so far
 
+**Data quality**
 - Only `total_bedrooms` has missing values (207 rows, about 1%).
-- `median_house_value` (max 500,001) and `housing_median_age` (max 52) look capped at their maximum.
-- `total_rooms`, `total_bedrooms`, `population` and `households` have extreme maximum values compared with their 75th percentile.
+- `median_house_value` is capped at 500,001 (965 rows, 4.68%) and `housing_median_age` at 52 (1,273 rows, 6.17%). The model cannot learn real prices above the cap.
+- About 6% of rows are IQR outliers in each of `total_rooms`, `total_bedrooms`, `population` and `households`, and a few per-household ratios are extreme (for example, `people_per_household` reaches 1,243).
+
+**Distributions**
+- `population`, `total_rooms`, `total_bedrooms` and `households` are strongly right-skewed (skewness 3.4 to 4.9). `log1p` removes most of the skew but overshoots slightly (to about -1). `median_income` becomes almost symmetric (1.65 to 0.23).
+
+**Location**
+- `INLAND` blocks have a median price of 108,500, about half of the coastal groups (214,850 to 233,800). `ISLAND` has only 5 rows, so its results are unreliable.
+- The capped rows are concentrated near the coast (`NEAR BAY` 8.5%, `NEAR OCEAN` 8.0%, `INLAND` 0.4%), so errors for expensive coastal blocks are expected to be larger.
+- Raw latitude and longitude are weakly correlated with price (-0.144 and -0.046), but the distance to the nearest of San Francisco and Los Angeles reaches -0.439. A distance feature is planned.
 
 ## Project structure
 
@@ -51,9 +60,9 @@ Then open the notebooks in `notebooks/` in order.
 
 - [x] Project setup
 - [x] 01 Data overview (shape, dtypes, missing values, summary statistics)
-- [ ] 02 Distributions and skewness
-- [ ] 03 Capping and outliers
-- [ ] 04 Geographic analysis
+- [x] 02 Distributions and skewness
+- [x] 03 Capping and outliers
+- [x] 04 Geographic analysis
 - [ ] 05 Correlation and key findings
 - [ ] 06 Cleaning and feature engineering
 - [ ] 07 Train/validation/test split and scaling in NumPy
